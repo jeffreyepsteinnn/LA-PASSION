@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Word Counter</title>
+    <style>
+      :root {
+        --bg: #f4f6fb;
+        --card: #ffffff;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #d1d5db;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --textarea: #ffffff;
+      }
+
+      body.dark {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f8fafc;
+        --muted: #cbd5e1;
+        --border: #334155;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --textarea: #0f172a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        transition:
+          background 0.25s,
+          color 0.25s;
+        padding: 30px 16px;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 30px;
+      }
+
+      .buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: none;
+        background: var(--accent);
+        color: white;
+        padding: 10px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 14px;
+        transition:
+          background 0.2s,
+          transform 0.1s;
+      }
+
+      button:hover {
+        background: var(--accent-hover);
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 220px;
+        resize: vertical;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+        font-size: 16px;
+        line-height: 1.5;
+        background: var(--textarea);
+        color: var(--text);
+        outline: none;
+        transition:
+          background 0.25s,
+          color 0.25s,
+          border 0.25s;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 14px;
+        margin-top: 20px;
+      }
+
+      .stat-box {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px;
+      }
+
+      .stat-label {
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+
+      .stat-value {
+        font-size: 24px;
+        font-weight: bold;
+      }
+
+      .message {
+        margin-top: 14px;
+        font-size: 14px;
+        color: var(--muted);
+        min-height: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <h1>Word Counter</h1>
+        <div class="buttons">
+          <button id="copyBtn">Copy Text</button>
+          <button id="toggleThemeBtn">Dark Mode</button>
+        </div>
+      </div>
+
+      <textarea
+        id="textInput"
+        placeholder="Type or paste your text here..."
+      ></textarea>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Words</div>
+          <div class="stat-value" id="wordCount">0</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-label">Characters</div>
+          <div class="stat-value" id="charCount">0</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-label">Sentences</div>
+          <div class="stat-value" id="sentenceCount">0</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-label">Reading Time</div>
+          <div class="stat-value" id="readingTime">0 min</div>
+        </div>
+      </div>
+
+      <div class="message" id="message"></div>
+    </div>
+
+    <script>
+      const textInput = document.getElementById("textInput");
+      const wordCount = document.getElementById("wordCount");
+      const charCount = document.getElementById("charCount");
+      const sentenceCount = document.getElementById("sentenceCount");
+      const readingTime = document.getElementById("readingTime");
+      const copyBtn = document.getElementById("copyBtn");
+      const toggleThemeBtn = document.getElementById("toggleThemeBtn");
+      const message = document.getElementById("message");
+
+      function updateStats() {
+        const text = textInput.value;
+        const trimmedText = text.trim();
+
+        const words = trimmedText === "" ? 0 : trimmedText.split(/\s+/).length;
+        const chars = text.length;
+
+        const sentencesArray = trimmedText.match(/[^.!?]+[.!?]+|[^.!?]+$/g);
+        const sentences =
+          trimmedText === "" ? 0 : sentencesArray ? sentencesArray.length : 0;
+
+        const minutes = words === 0 ? 0 : Math.max(1, Math.ceil(words / 200));
+
+        wordCount.textContent = words;
+        charCount.textContent = chars;
+        sentenceCount.textContent = sentences;
+        readingTime.textContent = `${minutes} min`;
+      }
+
+      textInput.addEventListener("input", updateStats);
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(textInput.value);
+          message.textContent = "Text copied.";
+          setTimeout(() => {
+            message.textContent = "";
+          }, 2000);
+        } catch (error) {
+          message.textContent = "Copy failed.";
+        }
+      });
+
+      toggleThemeBtn.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+
+        if (document.body.classList.contains("dark")) {
+          toggleThemeBtn.textContent = "Light Mode";
+        } else {
+          toggleThemeBtn.textContent = "Dark Mode";
+        }
+      });
+
+      updateStats();
+    </script>
+  </body>
+</html>
